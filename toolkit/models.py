@@ -16,7 +16,7 @@ from transformers import (
     pipeline,
 )
 
-from .config import MODEL_REVISIONS,MODELS_IN_MEMORY
+from .config import MODEL_REVISIONS, MODELS_IN_MEMORY
 
 MODEL_CLASSES = {
     "seq2seq": AutoModelForSeq2SeqLM,  # summarization and translation
@@ -31,10 +31,15 @@ _lock = Lock()
 
 @lru_cache(maxsize=MODELS_IN_MEMORY)
 def _load(kind, name):
+    if kind == "tokenizer":
+        return AutoTokenizer.from_pretrained(name)
+
     if kind in MODEL_CLASSES:
         tokenizer = AutoTokenizer.from_pretrained(name)
         # float32 is the safe, fast number format on an ordinary CPU.
-        model = MODEL_CLASSES[kind].from_pretrained(name, revision=MODEL_REVISIONS.get(name, "main"),dtype=torch.float32)
+        model = MODEL_CLASSES[kind].from_pretrained(
+            name, revision=MODEL_REVISIONS.get(name, "main"), dtype=torch.float32
+        )
         model.eval()  # switch off training-only behaviour such as dropout
         return tokenizer, model
 

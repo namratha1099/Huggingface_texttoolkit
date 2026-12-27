@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from toolkit import samples, tasks
+from toolkit import config, samples, tasks
 from toolkit.models import load
 
 LONG_TEXT = " ".join([samples.ARTICLE] * 4)
@@ -105,6 +105,14 @@ def test_generate(temperature):
     assert isinstance(tasks.generate_text("Hello", 10, temperature), str)
 
 
+@pytest.mark.parametrize("tool", list(config.MODELS))
+def test_show_tokens(tool):
+    tokens = tasks.show_tokens("Hi", tool)
+    # The tiny tokenizer cuts words into letters and adds a start and an end token.
+    assert [t["token"] for t in tokens] == ["[CLS]", "h", "##i", "[SEP]"]
+    assert all(isinstance(t["id"], int) for t in tokens)
+
+
 @pytest.mark.parametrize("call", [
     lambda: tasks.analyze_sentiment("  "),
     lambda: tasks.summarize(""),
@@ -113,6 +121,7 @@ def test_generate(temperature):
     lambda: tasks.translate("", "Hindi"),
     lambda: tasks.semantic_search("query", ["", " "]),
     lambda: tasks.generate_text(""),
+    lambda: tasks.show_tokens("", "search"),
 ])
 def test_empty_input_is_rejected(call):
     with pytest.raises(ValueError):
