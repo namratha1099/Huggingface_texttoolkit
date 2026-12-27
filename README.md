@@ -3,7 +3,7 @@
 Nine text AI tools in one web app. Everything runs on free, open models from the Hugging Face Hub, on an ordinary CPU, with no API key and no GPU.
 
 ![The app, open on the question answering tool](images/app.png)
-
+Below is link- https://namshuggingface-texttoolkit.streamlit.app/ 
 ## The tools
 
 | Tool | What it does | Model |
