@@ -94,7 +94,7 @@ def _load(kind, name):
 
 `lru_cache` keeps the most recent results. With a size of 2, loading a third model drops the least recently used one, which keeps memory low.
 
-### `toolkit/tasks.py`: the eight tools
+### `toolkit/tasks.py`: the tools
 
 **The pipeline way.** `pipeline()` does tokenizing, running the model and reading the scores in one call:
 
@@ -123,6 +123,8 @@ summary = tokenizer.decode(output[0], skip_special_tokens=True)       # new toke
 
 **Text generator.** Temperature controls the randomness. 0 always takes the most likely next token. Higher values give more variety and more mistakes.
 
+**Token viewer.** This loads only the tokenizer, not the model. Try the same sentence with two tokenizers and compare the pieces.
+
 ### `app.py`: the web page
 
 Each tool has a small function that draws its inputs and shows its result. The `PAGES` dictionary connects the menu to those functions. Streamlit runs the file again from top to bottom after every click.
@@ -145,6 +147,16 @@ python scripts/check_models.py --save RESULTS.md
 ```
 
 Read the answers and judge them yourself. `RESULTS.md` is also a good file to add to your repository, because it shows real output.
+
+### `eval/`: measuring quality
+
+`topics.csv` holds 40 sentences with the correct topic. `compare_classifiers.py` runs two models on them and reports accuracy, speed and every mistake:
+
+```bash
+python eval/compare_classifiers.py --save eval/RESULTS.md
+```
+
+Keep the better model in `config.py`. Add your own sentences to the CSV, especially difficult ones, because 40 easy examples say little about hard text. If you add some, keep the number per topic equal and update the count in `tests/test_eval.py`.
 
 ## 4. Upload to GitHub
 
@@ -174,7 +186,7 @@ A browser window may ask you to sign in to GitHub.
 
 **Step 5.** Open the **Actions** tab. The tests start by themselves, and a green tick means they passed. To run the real models there too, choose **Tests** > **Run workflow**. The answers appear on the summary page of that run.
 
-**Step 6.** On the repository page, click the gear next to **About**. Add a description, such as "Eight text AI tools on free Hugging Face models", and topics: `huggingface`, `transformers`, `nlp`, `generative-ai`, `streamlit`, `python`.
+**Step 6.** On the repository page, click the gear next to **About**. Add a description, such as "Nine text AI tools on free Hugging Face models", and topics: `huggingface`, `transformers`, `nlp`, `generative-ai`, `streamlit`, `python`.
 
 ## 5. Put it online for free
 
@@ -206,6 +218,7 @@ Good to know:
 | `No module named 'streamlit'` | The virtual environment is not active. Repeat the activate step |
 | "Could not load the model" | Check your internet connection. Office and college networks sometimes block huggingface.co |
 | `Unknown task summarization` in code from a tutorial | That code is for Transformers v4. Use the direct way from section 3 |
+| `UnpicklingError: Cannot use weights_only=True` | The model is stored in an old file format. On its Hugging Face page, look under **Community** for a pull request named "Adding `safetensors` variant", and add its number to `MODEL_REVISIONS` in `toolkit/config.py` |
 | The computer runs out of memory | Set `MODELS_IN_MEMORY = 1` in `toolkit/config.py` |
 | The text generator writes nonsense | It is a very small model. Try `SmolLM2-360M-Instruct` in `toolkit/config.py` |
 
@@ -227,7 +240,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 From easy to hard:
 
-1. Add a language: find another `Helsinki-NLP/opus-mt-en-..` model and add one line to `config.py`.
+1. Add a language: find another `Helsinki-NLP/opus-mt-en-..` model and add one line to `config.py`. If it fails with an `UnpicklingError`, see Troubleshooting.
 2. Add a file upload box to the summarizer, for `.txt` files.
 3. Add a button that downloads the result.
 4. Compare two sentiment models side by side.
@@ -246,4 +259,4 @@ From easy to hard:
 
 **How do you test something whose output is random?** I test what must always be true: scores add up to 1, answers come from the context, and empty input is rejected. Quality is a separate check with the real models.
 
-**What would you improve?** Give your own answer here. Good ones are measuring quality on a labeled dataset, processing many texts at once, or fine-tuning a model on your own data.
+**What would you improve?** Give your own answer here. Good ones are a larger and harder test set, processing many texts at once, or fine-tuning a model on your own data.

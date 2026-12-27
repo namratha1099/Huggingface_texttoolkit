@@ -118,6 +118,16 @@ def generate_page():
             st.caption("This is a very small model, so check anything it states as fact.")
 
 
+def tokens_page():
+    text = st.text_area("Text", samples.SENTIMENT)
+    tool = st.selectbox("Use the tokenizer of", list(MODELS))
+    if st.button("Show tokens", type="primary"):
+        if tokens := run(tasks.show_tokens, text, tool):
+            st.metric("Tokens", len(tokens))
+            st.dataframe(tokens, hide_index=True)
+            st.caption("Marks such as ##, ▁ and Ġ show where a word starts or continues.")
+
+
 # Name in the menu -> (function that draws it, one-line description, model)
 PAGES = {
     "Sentiment": (sentiment_page, "Is the text positive or negative?", MODELS["sentiment"]),
@@ -128,6 +138,7 @@ PAGES = {
     "Translator": (translate_page, "English to four languages.", "Helsinki-NLP/opus-mt-*"),
     "Semantic search": (search_page, "Search by meaning, not by exact words.", MODELS["search"]),
     "Text generator": (generate_page, "Chat with a small language model.", MODELS["generate"]),
+    "Token viewer": (tokens_page, "See how a model cuts up your text.", "the tokenizer you choose"),
 }
 
 with st.sidebar:

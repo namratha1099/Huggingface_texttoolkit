@@ -18,12 +18,17 @@ TRANSLATION_MODELS = {
     "Spanish": "Helsinki-NLP/opus-mt-en-es",
     "German": "Helsinki-NLP/opus-mt-en-de",
 }
+
+# The main version of these models is stored in an old file format that current
+# PyTorch refuses to open. Hugging Face's converter bot added a safe copy of each
+# (model.safetensors) as a pull request, so we load the model from there.
 MODEL_REVISIONS = {
     "Helsinki-NLP/opus-mt-en-hi": "refs/pr/3",
     "Helsinki-NLP/opus-mt-en-fr": "refs/pr/5",
     "Helsinki-NLP/opus-mt-en-es": "refs/pr/4",
     "Helsinki-NLP/opus-mt-en-de": "refs/pr/4",
 }
+
 # Summary size -> (minimum, maximum) number of new tokens for each chunk.
 SUMMARY_LENGTHS = {
     "Short": (10, 50),

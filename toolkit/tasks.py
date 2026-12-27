@@ -1,4 +1,4 @@
-"""The eight tools. Each one is a plain function: text in, Python data out.
+"""The tools. Each one is a plain function: text in, Python data out.
 
 Nothing here knows about the web page, so these functions can also be used from
 a script, a notebook or a test.
@@ -72,14 +72,14 @@ def find_entities(text):
     ]
 
 
-def classify_topic(text, labels):
+def classify_topic(text, labels, model=None):
     """Score the text against labels you invent, with no training needed."""
     text = _require(text)
     # dict.fromkeys removes duplicates but keeps the order.
     labels = list(dict.fromkeys(label.strip() for label in labels if label.strip()))
     if len(labels) < 2:
         raise ValueError("Give at least two different labels.")
-    classifier = load("zero-shot-classification", MODELS["classify"])
+    classifier = load("zero-shot-classification", model or MODELS["classify"])
     result = classifier(text, candidate_labels=labels)
     return [
         {"label": label, "score": float(score)}
@@ -241,4 +241,15 @@ def semantic_search(query, documents, top_k=3):
     return [
         {"text": documents[index], "score": score}
         for score, index in zip(best.values.tolist(), best.indices.tolist())
+    ]
+
+
+def show_tokens(text, tool):
+    """Show how the model behind a tool cuts the text into tokens."""
+    text = _require(text)
+    tokenizer = load("tokenizer", MODELS[tool])
+    ids = tokenizer(text)["input_ids"]
+    return [
+        {"token": token, "id": token_id}
+        for token, token_id in zip(tokenizer.convert_ids_to_tokens(ids), ids)
     ]

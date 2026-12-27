@@ -4,8 +4,17 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-TOOLS = ["Sentiment", "Summarizer", "Name finder", "Question answering",
-         "Topic classifier", "Translator", "Semantic search", "Text generator"]
+TOOLS = [
+    "Sentiment",
+    "Summarizer",
+    "Name finder",
+    "Question answering",
+    "Topic classifier",
+    "Translator",
+    "Semantic search",
+    "Text generator",
+    "Token viewer",
+]
 
 
 @pytest.mark.parametrize("tool", TOOLS)
